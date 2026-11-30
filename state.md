@@ -20,10 +20,10 @@
 - Denylist: общий минимум в config/default.yaml (pipeline.yaml, log.jsonl, .env* кроме example/sample/template); profile.yaml, facts.yaml, reports/ — только через .git-guard.yaml репо.
 - .gitleaksignore по fingerprint — в jev (PAT); правки в чужих репо — отдельные ветки, без push, diff показать.
 
-## Follow-ups (2026-11-30, из установки на atlas; не начаты)
-Источник: лог portfolio `docs/log/2026-11-30-site-v2.1.md` (строки B0), процедура agent-wiki `procedures/git-guard-install.md` (PR #81).
+## Follow-ups (2026-11-30, из установки на сборочный узел; не начаты)
+Источник: лог установки 2026-11-30 и процедура установки в вики узлов (`procedures/git-guard-install.md`).
 - [ ] 1. Изоляция тестов: `tests/test_exclude.py:12` `make_repo` коммитит синтетический токен без отключения хуков → при глобальном `core.hooksPath` pre-commit его блокирует (pytest 26/27). Проверка: pytest зелёный при включённых хуках.
 - [ ] 2. doctor: ненулевой exit code при проблемах (сейчас всегда 0); пустой `terms.txt` — ошибка, а не «терминов 0». Проверка: тест на оба случая.
 - [ ] 3. Термины в бинарях: поиск по байтам PNG/PDF даёт случайные совпадения (термины от 3 символов; пример — сжатый IDAT). Решить: пропуск бинарей, мин. длина или только текстовые чанки. Проверка: тест с PNG, где термин только в сжатых данных.
-- [ ] 4. exclude-repos.txt: паритет между узлами (на atlas 0 путей; `install.sh` дописывает AgentDeck без строки в permissions/security). Решение владельца; затем проверка в doctor (счётчик, без значений).
+- [ ] 4. exclude-repos.txt: паритет между узлами (на сборочном узле 0 путей; `install.sh` сам дописывает исключение без строки в правилах исключений). Решение владельца; затем проверка в doctor (счётчик, без значений).
 - [ ] 5. Версия gitleaks: `check.py` вызывает `gitleaks dir` (нужен ≥ 8.19); 8.18.4 даёт `gitleaks-error` во всех репо. Проверка версии в doctor/install.
