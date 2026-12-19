@@ -86,11 +86,8 @@ def push_range(repo, remote, lines):
         p = ln.split()
         if len(p) != 4 or p[1] == ZERO:
             continue
-        _, local, _, remote_sha = p
-        if remote_sha == ZERO:
-            spec = [local, "--not", f"--remotes={remote}"]
-        else:
-            spec = [f"{remote_sha}..{local}"]
+        # только коммиты, которых ещё нет ни на одной удалённой ветке: уже слитое (main в пересобранной next) не проверяем
+        spec = [p[1], "--not", "--remotes"]
         commits = git(repo, "rev-list", *spec).split()
         out.append((" ".join(spec), commits))
     return out
