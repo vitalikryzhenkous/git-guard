@@ -151,3 +151,14 @@ def test_prepush_clean_range_passes(mk):
     r = _pair(mk)
     r.write("ok.txt"); assert r.commit("ok.txt").returncode == 0
     assert r.git("push", "origin", "main", check=False).returncode == 0
+
+
+def test_prepush_already_on_remote_not_checked(mk):
+    # ложное срабатывание 19.12 (argo land на hermes): next пересобирается от main, и диапазон старый next..новый next
+    # захватывал уже слитые коммиты main (files>30) — push в next отклонялся
+    r = _pair(mk); r.git("push", "-q", "origin", "main:next")
+    r.write("pipeline.yaml"); r.commit("pipeline.yaml", hooks=False)     # плохой коммит, уже в main на удалённом
+    r.git("push", "-q", "origin", "main", hooks=False)
+    r.git("switch", "-q", "-c", "next", "main")
+    r.write("ok.txt"); assert r.commit("ok.txt").returncode == 0
+    assert r.git("push", "origin", "next", check=False).returncode == 0
