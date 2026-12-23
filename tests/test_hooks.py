@@ -37,6 +37,35 @@ def test_too_many_files_blocks_and_override(mk):
     assert r2.commit(*fs).returncode == 0
 
 
+ART = "files_limit_exempt:\n  - apps/mobile/assets/v2/**\n"
+
+
+def test_art_paths_exempt_from_files_limit(mk):
+    r = mk(); r.write(".git-guard.yaml", ART)
+    fs = [f"apps/mobile/assets/v2/l{i // 50}/p{i}.png" for i in range(284)]
+    for f in fs: r.write(f)
+    assert r.commit(".git-guard.yaml", *fs).returncode == 0          # 284 арта + конфиг — проходит
+
+
+def test_files_outside_art_paths_still_limited(mk):
+    r = mk(); r.write(".git-guard.yaml", ART); assert r.commit(".git-guard.yaml").returncode == 0
+    fs = [f"src/f{i}.py" for i in range(31)]
+    for f in fs: r.write(f)
+    res = r.commit(*fs); assert BLOCK(res) and "files>30" in res.stderr
+    r2 = mk(); r2.write(".git-guard.yaml", ART); assert r2.commit(".git-guard.yaml").returncode == 0
+    fs = [f"apps/mobile/assets/v2/p{i}.png" for i in range(100)] + [f"src/f{i}.py" for i in range(31)]
+    for f in fs: r2.write(f)
+    res = r2.commit(*fs); assert BLOCK(res) and "files>30" in res.stderr  # смешанный — отказ
+    r3 = mk(); fs = [f"apps/mobile/assets/v2/p{i}.png" for i in range(31)]  # без конфига исключения нет
+    for f in fs: r3.write(f)
+    assert BLOCK(r3.commit(*fs))
+
+
+def test_art_paths_keep_size_limit(mk):
+    r = mk(); r.write(".git-guard.yaml", ART); r.write("apps/mobile/assets/v2/big.png", size=1_100_000)
+    res = r.commit(".git-guard.yaml", "apps/mobile/assets/v2/big.png"); assert BLOCK(res) and "size>1MB" in res.stderr
+
+
 def test_big_file_blocks_and_override(mk):
     r = mk(); r.write("big.txt", size=1_100_000)
     assert BLOCK(r.commit("big.txt"))
