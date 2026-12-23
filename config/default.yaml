@@ -16,5 +16,7 @@ path_patterns:
   - (^|/)[^/]*profile[^/]*/
 # дополняется в .git-guard.yaml репо
 deny_dirs:
+# генерируемые арты: файлы по этим glob не считаются в max_files (max_bytes и остальные правила действуют)
+files_limit_exempt:
 # термины блокируют везде; исключение — явный allow: "- путь-или-glob | причина"
 allow_terms:

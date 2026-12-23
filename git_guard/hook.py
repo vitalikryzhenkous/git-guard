@@ -46,7 +46,9 @@ def check_commit(repo, ref, cfg, pat, big_ok):
     ch = changes(repo, ref)
     res = []
     if not big_ok:
-        if len(ch) > cfg["max_files"]:
+        ex = cfg.get("files_limit_exempt", [])
+        counted = [p for p, _ in ch if not any(fnmatch.fnmatch(p, g) for g in ex)]
+        if len(counted) > cfg["max_files"]:
             res.append((label, "-", f"files>{cfg['max_files']}", True))
         for (path, _), sz in zip(ch, sizes(repo, [b for _, b in ch])):
             if sz > cfg["max_bytes"]:

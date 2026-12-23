@@ -6,7 +6,7 @@
 - приватные термины из ~/.config/git-guard/terms.txt (компании, имена, пути)
 - файлы из denylist: pipeline.yaml, profile.yaml, facts.yaml, log.jsonl, reports/, .env*
 - подозрительные пути: Users/, AppData, Chrome/Lighthouse-профили
-- >30 файлов или файл >1 МБ в коммите (override: GUARD_ALLOW_BIG=1)
+- >30 файлов или файл >1 МБ в коммите (override: GUARD_ALLOW_BIG=1); файлы по `files_limit_exempt` из .git-guard.yaml (генерируемые арты, напр. `- apps/mobile/assets/v2/**`) в 30 не считаются, лимит 1 МБ на них действует
 pre-push проверяет все отправляемые коммиты, а не только рабочее дерево.
 
 ## Установка

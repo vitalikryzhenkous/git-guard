@@ -19,3 +19,4 @@
 - Подтверждено владельцем: jev PAT недействителен (401); job-radar tests/fixtures/{profile,facts}.yaml — синтетика (term-находки в tests/fixtures ложные).
 - Denylist: общий минимум в config/default.yaml (pipeline.yaml, log.jsonl, .env* кроме example/sample/template); profile.yaml, facts.yaml, reports/ — только через .git-guard.yaml репо.
 - .gitleaksignore по fingerprint — в jev (PAT); правки в чужих репо — отдельные ветки, без push, diff показать.
+- 23.12 (Zeus, #3): генерируемые арты не считаются в лимит 30 файлов — glob в `files_limit_exempt` своего .git-guard.yaml; лимит 1 МБ и остальные правила на них действуют. Повод: babyloop 472, 284 PNG.
